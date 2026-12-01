@@ -127,10 +127,12 @@ def main():
       "tell which 90 customers those are without this register. The "
       "fix is a process fix, not a data fix: make email required at the "
       "till, and validate the format before the order saves.")
-    a("2. **Duplicates inflate the headline by PKR 212,830.** 24 orders "
-      "appear twice, so the raw total (PKR 17,588,070) overstates real "
-      "sales by 1.2% on duplicates alone — and by PKR 237,430 (1.4%) once "
-      "the 18 wrong totals are corrected too. *So what:* any report, tax "
+    dup_pct = 100 * dropped_total / raw_total
+    over_pct = 100 * (raw_total - fixed_total) / raw_total
+    a(f"2. **Duplicates inflate the headline by {pkr(dropped_total)}.** 24 orders "
+      f"appear twice, so the raw total ({pkr(raw_total)}) overstates real "
+      f"sales by {dup_pct:.1f}% on duplicates alone — and by {pkr(raw_total - fixed_total)} ({over_pct:.1f}%) once "
+      f"the {by_type['total_mismatch']} wrong totals are corrected too. *So what:* any report, tax "
       "figure or stock decision taken from the raw file is wrong by that "
       "amount — and the duplicates are exact copies, so they are almost "
       "certainly a double-entry at the till, not two real sales. The "

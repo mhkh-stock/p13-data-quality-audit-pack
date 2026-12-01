@@ -146,7 +146,8 @@ def main():
 
     print("== report numbers ==")
     for needle in ("PKR 17,588,070", "PKR 17,350,640", "PKR 237,430",
-                   "PKR 212,830", "PKR 24,600", "300 defects", "20.0%"):
+                   "PKR 212,830", "PKR 24,600", "300 defects", "20.0%",
+                   "PKR 237,430 (1.3%)", "1.2% on duplicates alone"):
         check(f"report states '{needle}'", needle in report)
 
     print(f"\n{passed} passed, {failed} failed")

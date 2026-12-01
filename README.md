@@ -46,7 +46,7 @@ with 10 SQL checks that catch the same errors on the next file.
 | `src/build_sqlite.py` | Loads raw + fixed + master + register into SQLite |
 | `src/analyze.py` | Regenerates the report — every number recomputed, never typed |
 | `src/build_workbook.py` | Builds the workbook: 3 sheets, live formulas, native chart |
-| `src/checks.py` | Data-quality checks as code — 66 checks, all passing |
+| `src/checks.py` | Data-quality checks as code — 68 checks, all passing |
 | `requirements.txt` | Pinned: `openpyxl==3.1.2` (Python 3.12; the audit itself is stdlib-only) |
 
 ## How it fits together
@@ -65,7 +65,7 @@ client's orders file ──▶ src/audit.py ──▶ outputs/defect_register.cs
                                   │
                                   ▼
                           src/build_workbook.py ──▶ outputs/data_quality_audit_SAMPLE.xlsx
-                                  ▲ src/checks.py verifies all of it (66 checks)
+                                  ▲ src/checks.py verifies all of it (68 checks)
 ```
 
 ## 3 key findings (from this file)
@@ -77,7 +77,7 @@ client's orders file ──▶ src/audit.py ──▶ outputs/defect_register.cs
 2. **Duplicates inflate the headline by PKR 212,830.** 24 orders
    appear twice (exact copies — almost certainly double-entry at the
    till), and 18 wrong totals add another PKR 24,600. The raw total
-   overstates sales by PKR 237,430 (1.4%). *So what:* the fixed file
+   overstates sales by PKR 237,430 (1.3%). *So what:* the fixed file
    drops the later copy of each pair and recomputes every total.
 3. **The email column is the weakest link.** 90 of 1,524 rows (63
    blank + 27 malformed) cannot be used for customer contact — 5.9%
@@ -98,9 +98,9 @@ client's orders file ──▶ src/audit.py ──▶ outputs/defect_register.cs
 | Fixed file | 1,500 rows, 276 flagged, 1,224 OK |
 | Fixed, not guessed | 169 defects fixed · 131 flagged for the client |
 | SQL checks the client keeps | 10, each returning exactly the planted count on the raw file |
-| Checks | 66 passing (`python3 src/checks.py`) |
+| Checks | 68 passing (`python3 src/checks.py`) |
 
-Verification: `python3 src/checks.py` (66 checks pass — file shape,
+Verification: `python3 src/checks.py` (68 checks pass — file shape,
 audit-vs-manifest exact match on all 12 defect types, money
 reconciliation to the rupee, fixed-file integrity, all 10 SQL checks
 returning exactly the planted counts, workbook structure, and every
@@ -132,7 +132,7 @@ shares summing to 100% — identical to the Python recompute.
   reader that does not calculate formulas will show blanks instead of
   KPI values.
 
-## How to run it (under 5 steps)
+## How to run it
 
 First time only: `pip install -r requirements.txt` (only openpyxl;
 the audit itself is Python stdlib).
@@ -145,7 +145,7 @@ the audit itself is Python stdlib).
 4. `python3 src/build_sqlite.py` — loads everything into SQLite.
 5. `python3 src/analyze.py` — regenerates the report.
 6. `python3 src/build_workbook.py` — rebuilds the workbook.
-7. `python3 src/checks.py` — 66 checks, all must pass.
+7. `python3 src/checks.py` — 68 checks, all must pass.
 8. Open `outputs/data_quality_audit_SAMPLE.xlsx` — that is the deliverable.
 9. To reuse it for a real client: put their file + product master in
    place of the demo ones and re-run steps 2–7 — the register, the

@@ -11,7 +11,7 @@ totals recomputed, categories and payments standardised — with an
 Excel audit workbook whose KPIs are live formulas, and 10 SQL checks
 the buyer keeps and runs on their next file. Delivered on this
 sample: 1,524 rows audited, 300 defects found (85 Critical), PKR
-237,430 of overstatement removed, 66 data-quality checks passing.
+237,430 of overstatement removed, 68 data-quality checks passing.
 
 ## Tiers
 

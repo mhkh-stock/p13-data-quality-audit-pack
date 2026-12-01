@@ -45,12 +45,12 @@ Medium), `detail`, `fix_applied`.
   guessing a price.
 - 22 rows carry product code `XX-9999` ("UNKNOWN PRODUCT") — the code
   is not in the master, so the audit cannot know what was sold.
-- 10 rows are dated after 2026-06-30 (up to 2026-10-04) — the shop
+- 10 rows are dated after 2026-06-30 (up to 2026-10-03) — the shop
   must confirm whether these are late entries or wrong dates.
 - 5 dates were written DD/MM/YYYY (`15/03/2026` style) — re-parsed to
   ISO in the fixed file; the original strings are in the raw file.
 - The product master has 41 products across 6 categories; the most
-  common payment is Cash on Delivery. Cities are Lahore, Karachi,
+  common payment is Bank Transfer (318 of 1,524 rows). Cities are Lahore, Karachi,
   Islamabad, Rawalpindi, Faisalabad, Multan.
 - `data/processed/orders.db` is rebuildable from the pushed scripts
   and CSVs (`python3 src/build_sqlite.py`) and is intentionally NOT
