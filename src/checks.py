@@ -103,6 +103,14 @@ def main():
     check("276 fixed rows carry flags, 1,224 are OK",
           sum(1 for r in fixed if r["audit_flag"] != "OK") == 276
           and sum(1 for r in fixed if r["audit_flag"] == "OK") == 1224)
+    # The 1,224 OK rows are NOT the 1,200 clean orders: the kept first
+    # copy of each duplicated order had a defect (the duplicate) but
+    # needed no change in the fixed file, so it is OK-flagged.
+    dup_ids = {d["order_id"] for d in reg if d["defect_type"] == "duplicate_order_id"}
+    check("1,224 OK rows = 1,200 clean orders + 24 kept duplicate first-copies",
+          sum(1 for r in fixed if r["audit_flag"] == "OK" and r["order_id"] in dup_ids) == 24
+          and sum(1 for r in fixed if r["audit_flag"] == "OK" and r["order_id"] not in dup_ids) == 1200,
+          f"OK-but-duplicate={sum(1 for r in fixed if r['audit_flag'] == 'OK' and r['order_id'] in dup_ids)}")
     check("9 zero-price rows still flagged (never invented)",
           sum(1 for r in fixed if r["unit_price"] == "0") == 9)
     check("22 orphan codes still flagged",
@@ -132,6 +140,9 @@ def main():
           wb.sheetnames == ["Audit Summary", "Defect Register", "Fixed Data"],
           str(wb.sheetnames))
     ws = wb["Audit Summary"]
+    check("workbook labels the OK-count 'Rows with no flag', not 'Clean orders'",
+          ws["A8"].value == "Rows with no flag"
+          and isinstance(ws["B8"].value, str) and ws["B8"].value.startswith('=COUNTIF('))
     check("Summary KPI 'Rows received' is a live formula",
           isinstance(ws["B5"].value, str) and ws["B5"].value.startswith("="))
     check("Summary KPI 'Fixed total' is a live formula",

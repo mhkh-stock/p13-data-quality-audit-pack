@@ -100,7 +100,7 @@ def main():
         w.writerows(fixed)
     flagged = sum(1 for r in fixed if r["audit_flag"] != "OK")
     print(f"fixed file: {len(fixed)} rows ({dropped} duplicates dropped), "
-          f"{flagged} rows carry flags, {len(fixed) - flagged} clean")
+          f"{flagged} rows carry flags, {len(fixed) - flagged} with no flag")
 
 
 if __name__ == "__main__":
