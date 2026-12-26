@@ -48,6 +48,11 @@ def main():
     check("1,500 unique order_ids", len({r["order_id"] for r in raw}) == 1500)
     check("fixed file has 1,500 rows", len(fixed) == 1500)
     check("fixed order_ids unique", len({r["order_id"] for r in fixed}) == 1500)
+    with open(FIXED, encoding="utf-8") as fh:
+        fixed_header = next(csv.reader(fh))
+    check("fixed header has audit_flag exactly once (13 columns)",
+          fixed_header.count("audit_flag") == 1 and len(fixed_header) == 13,
+          f"got {fixed_header}")
     check("fixed file keeps every original order_id",
           {r["order_id"] for r in fixed} == {r["order_id"] for r in raw})
 

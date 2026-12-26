@@ -93,7 +93,7 @@ def main():
         fixed.append(r)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    fields = list(rows[0].keys()) + ["audit_flag"]
+    fields = list(dict.fromkeys(list(rows[0].keys()) + ["audit_flag"]))
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()

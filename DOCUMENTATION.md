@@ -77,7 +77,7 @@ The other outputs support the workbook:
 - `data/processed/orders_FIXED.csv` is the fixed file as a plain CSV, for use in any system.
 - `sql/dq_checks.sql` holds the 10 SQL checks the client keeps.
 
-**Checks.** `src/checks.py` runs 70 checks over the CSV files, the database, the SQL, the workbook, and the report. All 70 pass on the sample. Section 9 lists what they cover.
+**Checks.** `src/checks.py` runs 71 checks over the CSV files, the database, the SQL, the workbook, and the report. All 71 pass on the sample. Section 9 lists what they cover.
 
 **Package note.** `PACKAGE-NOTE.md` describes how I sell this as a service, with three tiers. That file is about the offer, not the build, so I only mention it here and in the file list.
 
@@ -272,7 +272,7 @@ The project produces six output files, plus the fixed file and the local databas
 
 **`outputs/audit_summary.json`** — rows received, unique orders, total defects, affected and clean orders, and counts by type, severity, and column. This is what the report script reads.
 
-**`data/processed/orders_FIXED.csv`** — the fixed file. 1,500 rows, the original 12 columns plus `audit_flag`, with the duplicated flag column noted in section 4. 276 rows carry a flag, 1,224 are OK.
+**`data/processed/orders_FIXED.csv`** — the fixed file. 1,500 rows, the original 12 columns plus one `audit_flag` column (13 columns). 276 rows carry a flag, 1,224 are OK.
 
 **`data/processed/orders.db`** — the SQLite database. Local only, not in this repo, rebuilt by `src/build_sqlite.py`. Four tables: 1,524 raw rows, 1,500 fixed rows, 41 products, 300 register rows.
 
@@ -282,11 +282,11 @@ The sample inputs stay in the repo as the proof trail: the raw CSV, the defect m
 
 ## 9. Data-quality checks
 
-`src/checks.py` holds 70 checks. I ran it on the sample and all 70 pass. The checks recompute from the CSV files, the database, and the workbook. They do not trust a number typed in the README or the report. If the data changes, the checks fail loudly.
+`src/checks.py` holds 71 checks. I ran it on the sample and all 71 pass. The checks recompute from the CSV files, the database, and the workbook. They do not trust a number typed in the README or the report. If the data changes, the checks fail loudly.
 
 The checks fall into six groups.
 
-**File shape (5 checks):** 1,524 rows received; 1,500 unique order IDs; the fixed file has 1,500 rows; its order IDs are unique; it keeps every original order ID, so no order was lost in fixing.
+**File shape (6 checks):** 1,524 rows received; 1,500 unique order IDs; the fixed file has 1,500 rows; its header holds `audit_flag` exactly once in 13 columns; its order IDs are unique; it keeps every original order ID, so no order was lost in fixing.
 
 **Audit against the manifest (17 checks):** exactly 300 defects; one check per defect type, each count matching the planted manifest; 300 distinct orders affected; defect IDs DQ-0001 to DQ-0300, unique and complete; severities 85 Critical, 105 High, 110 Medium; the summary JSON agrees with the register.
 
@@ -302,9 +302,9 @@ The checks fall into six groups.
 
 That is 5 + 17 + 5 + 10 + 16 + 8 + 9, which is 70.
 
-Beyond the script, I verified a few things by hand for this document. The register matches the manifest order ID for order ID on all 12 types, not just on counts. The 24 duplicate copies are exact copies of their originals. A clean rebuild in a separate folder — generate, audit, fix, load, report, workbook, check — passed all 70 checks and reproduced the raw CSV, manifest, register, summary, fixed CSV, and report byte for byte. The rebuilt workbook differs in bytes, as spreadsheet files carry build metadata, but its sheets, rows, and formulas are the same.
+Beyond the script, I verified a few things by hand for this document. The register matches the manifest order ID for order ID on all 12 types, not just on counts. The 24 duplicate copies are exact copies of their originals. A clean rebuild in a separate folder — generate, audit, fix, load, report, workbook, check — passed all 71 checks and reproduced the raw CSV, manifest, register, summary, fixed CSV, and report byte for byte. The rebuilt workbook differs in bytes, as spreadsheet files carry build metadata, but its sheets, rows, and formulas are the same.
 
-What the checks do not cover, I should state. They pin the SAMPLE's expected values, so on a real client's file they fail by design until the expected numbers are updated. They need the database to exist: on a fresh clone, `src/build_sqlite.py` must run before `src/checks.py`, or the checks stop with a missing-table error, because the database is not committed. They check that summary formulas exist; they do not calculate them. And they do not check the fixed file's header, which is how the duplicated `audit_flag` column in section 4 passes unnoticed.
+What the checks do not cover, I should state. They pin the SAMPLE's expected values, so on a real client's file they fail by design until the expected numbers are updated. They need the database to exist: on a fresh clone, `src/build_sqlite.py` must run before `src/checks.py`, or the checks stop with a missing-table error, because the database is not committed. They check that summary formulas exist; they do not calculate them. They do check the fixed file's header: `audit_flag` must appear exactly once in its 13 columns.
 
 ## 10. How to run / reproduce
 
@@ -334,7 +334,7 @@ These results describe the SAMPLE data. They show what the audit surfaces. The d
 
 **131 defects stay flagged, on purpose.** Missing and invalid emails, zero prices, future dates, and orphan codes need the shop's own knowledge. The fixed file keeps their original values and flags them. That honesty is what separates an audit from a silent clean-up.
 
-**The audit proved itself.** It found all 300 planted defects without reading the manifest, type by type and order by order. The 10 SQL checks return exactly their planted counts on the raw file. All 70 checks pass, and a clean rebuild reproduces the outputs.
+**The audit proved itself.** It found all 300 planted defects without reading the manifest, type by type and order by order. The 10 SQL checks return exactly their planted counts on the raw file. All 71 checks pass, and a clean rebuild reproduces the outputs.
 
 If this were a real client's audit, my reading would be: use the fixed file, work the 131 flagged rows with the register in hand, fix the till process for email and duplicates, and run the SQL checks on every new file before reporting from it. The next question would be whether the same defects return next month, which one file cannot answer. The checks are how that gets answered.
 
@@ -343,7 +343,6 @@ If this were a real client's audit, my reading would be: use the fixed file, wor
 I keep this section blunt. A client should know the edges before paying, not after.
 
 - **SAMPLE data only.** Al-Noor Traders is fictional. The 300 defects were planted on disjoint rows, one per affected order, so every count could be verified exactly. A real file has overlapping defects, defect types this sample does not show, and no manifest to check against. The findings show the method working. They are not evidence about any real shop.
-- **The fixed CSV has a duplicated `audit_flag` column.** As committed, and as the fix script rebuilds it, the header names `audit_flag` twice and each row carries the same flag value twice. The cause is in `src/fix_data.py`: the field list is built from the first row's keys after the flag was added to that row, then the flag name is appended again. Everything downstream reads by column name, so no number is affected, and the workbook and database hold one flag column. A client importing the CSV into a strict tool may still trip on the repeated header. The checks do not test the header, so they do not catch it.
 - **The SQL checks do not cover payment spellings.** Ten queries cover 12 defect types. Future and malformed dates share one query. Non-standard payments have no query, so a client running only the SQL would miss that defect type on the next file. The Python audit catches it.
 - **The SQL checks run on the raw table as received.** Duplicate copies are included, so on a real file a defect carried by a duplicated order would be counted on both copies. The Python audit skips duplicate copies and counts each defect once. In this sample the duplicated orders carry no other defect, so the SQL counts are exact. On a real file they can overstate.
 - **Some columns are not audited.** `customer_name` and `product_name` have no defect type. A blank customer name or a product name that disagrees with the master passes unnoticed. City values are checked for blankness only, not against the six known cities. A unit price that disagrees with the master's price is not flagged, and a negative price is not flagged either: the zero-price rule tests for exactly 0, and the total check only runs when price is zero or above.
@@ -398,7 +397,7 @@ p13-data-quality-audit-pack/
     │                            register into SQLite
     ├── analyze.py               Regenerates the findings report
     ├── build_workbook.py        Builds the Excel workbook
-    └── checks.py                70 checks over data, database,
+    └── checks.py                71 checks over data, database,
                                  SQL, workbook, and report
 ```
 
